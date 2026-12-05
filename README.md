@@ -6,27 +6,35 @@
 
 ![gitpulse screenshot](public/screenshot.png)
 
-## Features
+## What it does
 
-- Instant GitHub profile analytics from any public username
+Type any public GitHub username. Within a second, gitpulse paints a dashboard answering the questions a recruiter or collaborator asks first: what does this person build, how often do they ship, and what shape does their activity take?
+
+- Instant profile analytics from any public username
 - Contribution heatmap derived from public event data
 - Language distribution with visual breakdown
 - Repository quality table with stars, forks, and activity
-- Activity timeline showing event frequency over 30 days
-- Coding patterns heatmap (day of week x hour of day)
-- Event type breakdown (Push, PR, Issues, etc.)
+- Activity timeline over the last 30 days
+- Coding patterns heatmap (day of week × hour of day)
+- Event type breakdown (Push, PR, Issues, …)
 - Topic cloud across all repositories
-- No API key required — uses public GitHub REST API
-- Fully responsive dark-themed dashboard
+- No API key required — uses the public GitHub REST API
+- Fully responsive, dark-themed
+
+## How it works
+
+The API route (`app/api/pulse/route.ts`) fans out three GitHub REST calls in parallel — `/users/:name`, `/users/:name/repos`, and `/users/:name/events/public` — then stitches them into a single response. Unauthenticated REST has a 60 req/hour IP limit; the server routes every request from the Vercel edge so the token-less limit is pooled across visitors instead of per-client, and heavy fields (topics, languages) are computed once on the server rather than per-chart on the client.
+
+The dashboard is Next.js 16 App Router with server components for the initial render and a few Recharts clients mounted only where interactivity matters. Dark-first design in Tailwind 4.
 
 ## Tech Stack
 
-- **Framework:** Next.js 16 (App Router)
-- **Language:** TypeScript
+- **Framework:** Next.js 16 (App Router, React 19)
+- **Language:** TypeScript (strict)
 - **Styling:** Tailwind CSS 4
 - **Charts:** Recharts
-- **Data:** GitHub REST API (public, no auth required)
-- **Deploy:** Vercel
+- **Data:** GitHub REST API (public, no auth)
+- **Deploy:** Vercel (edge functions)
 
 ## Getting Started
 
