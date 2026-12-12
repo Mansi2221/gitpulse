@@ -4,9 +4,15 @@
 
 If you discover a security vulnerability, please report it responsibly:
 
-1. **Do not** open a public GitHub issue
+1. **Do not** open a public issue
 2. Email **mansianilpatil2425@gmail.com** with:
-   - A description of the vulnerability
+   - Description of the vulnerability
    - Steps to reproduce
    - Potential impact
-3. You will receive a response within 48 hours
+3. Allow 48 hours for an initial response
+
+## Supported Versions
+
+| Version | Supported |
+|---------|-----------|
+| Latest  | ✅        |
