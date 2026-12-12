@@ -13,8 +13,11 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://gitpulse-ruddy.vercel.app"),
   title: "gitpulse — Developer Intelligence Dashboard",
   description: "Paste a GitHub username. Get instant developer analytics.",
+  keywords: ["github", "developer analytics", "contribution heatmap", "open source", "developer dashboard"],
+  authors: [{ name: "Mansi Patil", url: "https://github.com/Mansi2221" }],
   openGraph: {
     title: "gitpulse — Developer Intelligence Dashboard",
     description: "Paste a GitHub username. Get instant developer analytics.",
