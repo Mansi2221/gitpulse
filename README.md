@@ -1,10 +1,11 @@
 # gitpulse
 
+[![Live Demo](https://img.shields.io/badge/demo-live-58A6FF?style=flat-square)](https://gitpulse-ruddy.vercel.app)
+[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+
 **Developer Intelligence Dashboard** — paste a GitHub username, get instant analytics.
-
-[Live Demo](https://gitpulse.vercel.app)
-
-![gitpulse screenshot](public/screenshot.png)
 
 ## What it does
 
@@ -29,21 +30,31 @@ The dashboard is Next.js 16 App Router with server components for the initial re
 
 ## Tech Stack
 
-- **Framework:** Next.js 16 (App Router, React 19)
-- **Language:** TypeScript (strict)
-- **Styling:** Tailwind CSS 4
-- **Charts:** Recharts
-- **Data:** GitHub REST API (public, no auth)
-- **Deploy:** Vercel (edge functions)
+| Layer | Technology |
+|-------|-----------|
+| Framework | Next.js 16 (App Router, React 19) |
+| Language | TypeScript (strict) |
+| Styling | Tailwind CSS 4 |
+| Charts | Recharts |
+| Data | GitHub REST API (public, no auth) |
+| Deploy | Vercel (edge functions) |
 
 ## Getting Started
 
 ```bash
+git clone https://github.com/Mansi2221/gitpulse.git
+cd gitpulse
 npm install
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) and enter a GitHub username.
+
+Optionally create `.env.local` with a GitHub PAT to raise the rate limit:
+
+```
+GITHUB_TOKEN=ghp_...
+```
 
 ## License
 
