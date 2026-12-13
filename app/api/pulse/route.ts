@@ -3,23 +3,49 @@ import type { GitHubUser, RepoData, PulseReport, ContributionWeek } from "@/app/
 
 const GITHUB_API = "https://api.github.com";
 
-const headers: HeadersInit = {
-  Accept: "application/vnd.github.v3+json",
-  "User-Agent": "gitpulse-app",
-};
+/** GitHub username: 1-39 alphanumeric characters or hyphens, cannot start/end with hyphen */
+const GITHUB_USERNAME_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
+
+function buildHeaders(): HeadersInit {
+  const h: HeadersInit = {
+    Accept: "application/vnd.github.v3+json",
+    "User-Agent": "gitpulse-app",
+  };
+  const token = process.env.GITHUB_TOKEN;
+  if (token) {
+    h.Authorization = `Bearer ${token}`;
+  }
+  return h;
+}
+
+class GitHubApiError extends Error {
+  constructor(
+    message: string,
+    public readonly statusCode: number,
+  ) {
+    super(message);
+    this.name = "GitHubApiError";
+  }
+}
 
 async function fetchJSON<T>(url: string): Promise<T> {
-  const res = await fetch(url, { headers, next: { revalidate: 300 } });
+  const res = await fetch(url, { headers: buildHeaders(), next: { revalidate: 300 } });
   if (res.status === 403 && res.headers.get("x-ratelimit-remaining") === "0") {
     const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000;
     const waitSec = Math.ceil((reset - Date.now()) / 1000);
-    throw new Error(`GitHub API rate limit exceeded. Resets in ${waitSec}s.`);
+    throw new GitHubApiError(
+      `GitHub API rate limit exceeded. Resets in ${waitSec}s.`,
+      429,
+    );
   }
   if (res.status === 404) {
-    throw new Error("User not found");
+    throw new GitHubApiError("User not found", 404);
   }
   if (!res.ok) {
-    throw new Error(`GitHub API error: ${res.status} ${res.statusText}`);
+    throw new GitHubApiError(
+      `GitHub API error: ${res.status} ${res.statusText}`,
+      res.status,
+    );
   }
   return res.json() as Promise<T>;
 }
@@ -41,6 +67,13 @@ export async function POST(request: NextRequest) {
     }
 
     const sanitized = username.trim();
+
+    if (!GITHUB_USERNAME_RE.test(sanitized)) {
+      return NextResponse.json(
+        { error: "Invalid GitHub username format" },
+        { status: 400 },
+      );
+    }
 
     // Fetch all three in parallel
     const [user, repos, events] = await Promise.all([
@@ -180,7 +213,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(report);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown error";
-    const status = message.includes("404") ? 404 : 500;
+    const status =
+      err instanceof GitHubApiError ? err.statusCode : 500;
     return NextResponse.json({ error: message }, { status });
   }
 }
