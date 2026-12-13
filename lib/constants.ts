@@ -4,4 +4,5 @@ export const APP_DESCRIPTION = "Developer Intelligence Dashboard — instant Git
 export const ROUTES = {
   HOME: "/",
   API_HEALTH: "/api/health",
+  API_PULSE: "/api/pulse",
 } as const;
