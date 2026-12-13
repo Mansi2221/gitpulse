@@ -9,7 +9,15 @@ const headers: HeadersInit = {
 };
 
 async function fetchJSON<T>(url: string): Promise<T> {
-  const res = await fetch(url, { headers });
+  const res = await fetch(url, { headers, next: { revalidate: 300 } });
+  if (res.status === 403 && res.headers.get("x-ratelimit-remaining") === "0") {
+    const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000;
+    const waitSec = Math.ceil((reset - Date.now()) / 1000);
+    throw new Error(`GitHub API rate limit exceeded. Resets in ${waitSec}s.`);
+  }
+  if (res.status === 404) {
+    throw new Error("User not found");
+  }
   if (!res.ok) {
     throw new Error(`GitHub API error: ${res.status} ${res.statusText}`);
   }
